@@ -5,6 +5,8 @@ import logging
 
 from telegram import (
     Update,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     WebAppInfo
@@ -33,7 +35,7 @@ TOOLS = {
     "convert": "📁 تبدیل فایل",
     "translate": "🌐 مترجم هوشمند",
     "analyze": "🧠 تحلیل فایل",
-    "code": "💻 دستیار برنامه‌نویسی",
+    "code": "💻 کدنویسی",
     "image": "🎨 ابزار تصویر",
     "qr": "🔳 ساخت QR Code"
 }
@@ -44,39 +46,34 @@ def main_menu():
 
     if WEBAPP_URL:
         keyboard.append([
-            InlineKeyboardButton(
+            KeyboardButton(
                 "✨ ورود به GENIE AI",
                 web_app=WebAppInfo(url=WEBAPP_URL)
             )
         ])
 
     keyboard.extend([
-        [
-            InlineKeyboardButton("🤖 هوش مصنوعی", callback_data="ai"),
-            InlineKeyboardButton("🔎 جستجوی آنلاین", callback_data="search")
-        ],
-        [
-            InlineKeyboardButton("📁 تبدیل فایل", callback_data="convert"),
-            InlineKeyboardButton("🌐 ترجمه", callback_data="translate")
-        ],
-        [
-            InlineKeyboardButton("🧠 تحلیل فایل", callback_data="analyze"),
-            InlineKeyboardButton("💻 کدنویسی", callback_data="code")
-        ],
-        [
-            InlineKeyboardButton("🎨 تصویر", callback_data="image"),
-            InlineKeyboardButton("🔳 QR Code", callback_data="qr")
-        ]
+        [KeyboardButton("🤖 هوش مصنوعی"),
+         KeyboardButton("🔎 جستجوی آنلاین")],
+        [KeyboardButton("📁 تبدیل فایل"),
+         KeyboardButton("🌐 ترجمه")],
+        [KeyboardButton("🧠 تحلیل فایل"),
+         KeyboardButton("💻 کدنویسی")],
+        [KeyboardButton("🎨 تصویر"),
+         KeyboardButton("🔳 QR Code")]
     ])
 
-    return InlineKeyboardMarkup(keyboard)
+    return ReplyKeyboardMarkup(
+        keyboard,
+        resize_keyboard=True,
+        is_persistent=True
+    )
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(
         "✨ به GENIE AI خوش آمدی!\n\n"
-        "دستیار هوشمند همه‌کاره تو آماده است.\n"
-        "یکی از ابزارها رو انتخاب کن:",
+        "برای ورود به محیط اصلی، دکمه زیر رو بزن:",
         reply_markup=main_menu()
     )
 
@@ -85,22 +82,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(
         "📚 راهنمای GENIE AI\n\n"
         "/start - منوی اصلی\n"
-        "/help - راهنما\n"
-        "برای استفاده از امکانات از منوی اصلی کمک بگیر."
+        "/help - راهنما"
     )
-
-
-async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    query = update.callback_query
-    await query.answer()
-
-    name = TOOLS.get(query.data)
-
-    if name:
-        await query.message.reply_text(
-            f"✨ بخش {name} انتخاب شد.\n"
-            "این قابلیت در حال آماده‌سازی است."
-        )
 
 
 async def handle_web_app_data(
@@ -112,18 +95,31 @@ async def handle_web_app_data(
     try:
         data = json.loads(message.web_app_data.data)
         action = data.get("action", "unknown")
-
         name = TOOLS.get(action, "ابزار ناشناخته")
 
         await message.reply_text(
             f"✅ درخواستت دریافت شد!\n\n"
             f"ابزار انتخاب‌شده: {name}\n"
-            "به‌زودی این قابلیت فعال می‌شود."
+            "اتصال مینی‌اپ به ربات موفق بود."
         )
 
     except (ValueError, TypeError, AttributeError):
-        await message.reply_text(
-            "⚠️ اطلاعات ارسالی معتبر نیست."
+        await message.reply_text("⚠️ اطلاعات ارسالی معتبر نیست.")
+
+
+async def handle_menu_text(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    text = update.effective_message.text
+
+    reverse_tools = {v: k for k, v in TOOLS.items()}
+    action = reverse_tools.get(text)
+
+    if action:
+        await update.effective_message.reply_text(
+            f"✨ بخش {TOOLS[action]} انتخاب شد.\n"
+            "برای استفاده از محیط اصلی، وارد GENIE AI شو."
         )
 
 
@@ -132,8 +128,8 @@ async def handle_text(
     context: ContextTypes.DEFAULT_TYPE
 ):
     await update.effective_message.reply_text(
-        "💬 پیامت دریافت شد!\n\n"
-        "هوش مصنوعی GENIE در مرحله اتصال قرار دارد."
+        "💬 پیامت دریافت شد!\n"
+        "دستیار هوشمند GENIE در حال اتصال است."
     )
 
 
@@ -143,7 +139,7 @@ async def handle_file(
 ):
     await update.effective_message.reply_text(
         "📁 فایلت دریافت شد!\n"
-        "سیستم پردازش فایل به‌زودی فعال می‌شود."
+        "پردازش فایل در مرحله آماده‌سازی است."
     )
 
 
@@ -163,13 +159,20 @@ def build_app():
         )
     )
 
-    app.add_handler(CallbackQueryHandler(buttons))
+    app.add_handler(
+        MessageHandler(
+            filters.TEXT & ~filters.COMMAND,
+            handle_menu_text
+        ),
+        group=1
+    )
 
     app.add_handler(
         MessageHandler(
             filters.TEXT & ~filters.COMMAND,
             handle_text
-        )
+        ),
+        group=2
     )
 
     app.add_handler(
