@@ -3,102 +3,66 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GENIE AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090914;color:#fff;
- font-family:Tahoma,Arial,sans-serif;
- padding:22px 16px 35px;
-}
+body{margin:0;padding:22px 16px 35px;background:#090914;color:white;font-family:Tahoma,Arial}
 header{text-align:center;padding:25px 0}
-.logo{
- width:76px;height:76px;margin:auto;
- border-radius:25px;
- display:grid;place-items:center;
- font-size:38px;
- background:linear-gradient(135deg,#783cff,#00b9ff);
- box-shadow:0 0 35px #753cff55;
-}
+.logo{width:76px;height:76px;margin:auto;border-radius:25px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#783cff,#00b9ff);box-shadow:0 0 35px #753cff55}
 h1{font-size:27px;margin:17px 0 8px}
 p{color:#aaa;font-size:13px;line-height:2}
 .section{font-size:15px;margin:25px 0 14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tool{
- background:linear-gradient(145deg,#19192c,#11111e);
- border:1px solid #292941;border-radius:18px;
- padding:18px 12px;text-align:center;
- min-height:112px;cursor:pointer;
- color:white;font-size:14px;
-}
+.tool{background:linear-gradient(145deg,#19192c,#11111e);border:1px solid #292941;border-radius:18px;padding:18px 12px;text-align:center;min-height:112px;cursor:pointer;color:white;font-size:14px}
 .tool:active{transform:scale(.97)}
 .emoji{font-size:27px;display:block;margin-bottom:12px}
-.wide{
- width:100%;margin-top:20px;padding:17px;
- border:0;border-radius:15px;color:white;
- font-size:15px;font-weight:bold;
- background:linear-gradient(100deg,#713bff,#087dff);
-}
+.wide{width:100%;margin-top:20px;padding:17px;border:0;border-radius:15px;color:white;font-size:15px;font-weight:bold;background:linear-gradient(100deg,#713bff,#087dff)}
+#status{text-align:center;margin-top:12px;font-size:12px;color:#aaa}
 footer{text-align:center;color:#666;font-size:11px;margin-top:30px}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">✦</div>
- <h1>GENIE AI</h1>
- <p>دستیار هوشمند همه‌کاره تو<br>قدرت هوش مصنوعی در یک مکان</p>
+<div class="logo">✦</div>
+<h1>GENIE AI</h1>
+<p>دستیار هوشمند همه‌کاره تو<br>قدرت هوش مصنوعی در یک مکان</p>
 </header>
 
 <div class="section">✨ ابزارهای هوشمند</div>
 <div class="grid">
- <button class="tool" onclick="choose('ai')">
-  <span class="emoji">🤖</span>گفتگو با هوش مصنوعی
- </button>
- <button class="tool" onclick="choose('search')">
-  <span class="emoji">🔎</span>جستجوی آنلاین
- </button>
- <button class="tool" onclick="choose('convert')">
-  <span class="emoji">📁</span>تبدیل فایل
- </button>
- <button class="tool" onclick="choose('translate')">
-  <span class="emoji">🌐</span>مترجم هوشمند
- </button>
- <button class="tool" onclick="choose('analyze')">
-  <span class="emoji">🧠</span>تحلیل فایل
- </button>
- <button class="tool" onclick="choose('code')">
-  <span class="emoji">💻</span>دستیار برنامه‌نویسی
- </button>
- <button class="tool" onclick="choose('image')">
-  <span class="emoji">🎨</span>ابزار تصویر
- </button>
- <button class="tool" onclick="choose('qr')">
-  <span class="emoji">🔳</span>ساخت QR Code
- </button>
+<button class="tool" onclick="choose('ai')"><span class="emoji">🤖</span>گفتگو با هوش مصنوعی</button>
+<button class="tool" onclick="choose('search')"><span class="emoji">🔎</span>جستجوی آنلاین</button>
+<button class="tool" onclick="choose('convert')"><span class="emoji">📁</span>تبدیل فایل</button>
+<button class="tool" onclick="choose('translate')"><span class="emoji">🌐</span>مترجم هوشمند</button>
+<button class="tool" onclick="choose('analyze')"><span class="emoji">🧠</span>تحلیل فایل</button>
+<button class="tool" onclick="choose('code')"><span class="emoji">💻</span>دستیار برنامه‌نویسی</button>
+<button class="tool" onclick="choose('image')"><span class="emoji">🎨</span>ابزار تصویر</button>
+<button class="tool" onclick="choose('qr')"><span class="emoji">🔳</span>ساخت QR Code</button>
 </div>
 
-<button class="wide" onclick="openChat()">
- شروع گفتگو با GENIE AI ✨
-</button>
-
+<button class="wide" onclick="choose('ai')">شروع گفتگو با GENIE AI ✨</button>
+<div id="status"></div>
 <footer>GENIE AI · YOUR SMART WORLD</footer>
 
 <script>
-const tg=window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
+const tg = window.Telegram && window.Telegram.WebApp;
 
-function choose(tool){
- if(tg){
-  tg.sendData(JSON.stringify({action:tool}));
- }else{
-  alert("این ابزار پس از اتصال به ربات فعال می‌شود.");
- }
+if(tg){
+ tg.ready();
+ tg.expand();
+ document.getElementById("status").innerText="اتصال تلگرام برقرار است";
+}else{
+ document.getElementById("status").innerText="برای استفاده، از داخل تلگرام وارد شوید";
 }
-function openChat(){
- choose("ai");
+
+function choose(action){
+ if(!tg){
+  alert("لطفاً از داخل تلگرام وارد مینی‌اپ شوید.");
+  return;
+ }
+ tg.sendData(JSON.stringify({action:action}));
 }
 </script>
 </body>
