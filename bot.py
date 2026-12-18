@@ -1,98 +1,105 @@
 
-"""
-GENIE AI - Telegram Assistant
-Version 0.1
-"""
 import os
 import logging
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import (
+    Update,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    WebAppInfo
+)
 from telegram.ext import (
-    ApplicationBuilder, CommandHandler,
-    CallbackQueryHandler, MessageHandler,
-    ContextTypes, filters
+    Application,
+    CommandHandler,
+    CallbackQueryHandler,
+    MessageHandler,
+    ContextTypes,
+    filters
 )
 
-TOKEN = os.getenv("BOT_TOKEN", "")
+TOKEN = os.getenv("BOT_TOKEN")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "")
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("GENIE")
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
 
 def main_menu():
     keyboard = [
-        [InlineKeyboardButton("🧠 گفتگوی هوشمند", callback_data="chat")],
         [
-            InlineKeyboardButton("📁 تبدیل فایل", callback_data="files"),
-            InlineKeyboardButton("🎨 ابزار تصویر", callback_data="image")
+            InlineKeyboardButton("🤖 هوش مصنوعی", callback_data="ai"),
+            InlineKeyboardButton("🔎 جستجوی آنلاین", callback_data="search")
         ],
         [
-            InlineKeyboardButton("🌐 جستجوی آنلاین", callback_data="search"),
-            InlineKeyboardButton("🌍 مترجم", callback_data="translate")
+            InlineKeyboardButton("📁 تبدیل فایل", callback_data="convert"),
+            InlineKeyboardButton("🌐 ترجمه", callback_data="translate")
         ],
         [
-            InlineKeyboardButton("📊 Excel", callback_data="excel"),
-            InlineKeyboardButton("📕 PDF", callback_data="pdf")
-        ],
-        [InlineKeyboardButton("ℹ️ راهنما", callback_data="help")]
+            InlineKeyboardButton("🧠 تحلیل فایل", callback_data="analyze"),
+            InlineKeyboardButton("💻 ابزار کدنویسی", callback_data="code")
+        ]
     ]
+
+    if WEBAPP_URL:
+        keyboard.insert(
+            0,
+            [InlineKeyboardButton(
+                "✨ ورود به GENIE AI",
+                web_app=WebAppInfo(url=WEBAPP_URL)
+            )]
+        )
+
     return InlineKeyboardMarkup(keyboard)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user = update.effective_user
-    name = user.first_name if user else "دوست من"
-
     await update.message.reply_text(
-        f"سلام {name}! 🧞‍♂️\n\n"
-        "به GENIE AI خوش اومدی.\n"
-        "دستیار هوشمند چندمنظوره تو آماده توسعه است.\n\n"
-        "یکی از بخش‌های زیر رو انتخاب کن:",
+        "✨ به GENIE AI خوش آمدی!\n\n"
+        "دستیار هوشمند همه‌کاره تو آماده است.\n"
+        "از منوی زیر یک ابزار انتخاب کن:",
         reply_markup=main_menu()
     )
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "GENIE AI | راهنمای ربات\n\n"
+        "راهنمای GENIE AI\n\n"
         "/start - منوی اصلی\n"
-        "/help - راهنما\n\n"
-        "امکانات هوش مصنوعی و تبدیل فایل در مراحل بعد متصل می‌شوند."
+        "/help - راهنما\n"
+        "برای استفاده از ابزارها از منوی اصلی کمک بگیر."
     )
 
-async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
 
-    sections = {
-        "chat": "🧠 بخش گفتگوی هوشمند\nاتصال موتور هوش مصنوعی در مرحله بعد انجام می‌شود.",
-        "files": "📁 مرکز تبدیل فایل\nPDF، Word، Excel و تصاویر در برنامه توسعه قرار دارند.",
-        "image": "🎨 ابزار تصویر\nپردازش تصویر در نسخه بعد اضافه می‌شود.",
-        "search": "🌐 جستجوی آنلاین\nموتور جستجو در مرحله بعد متصل می‌شود.",
-        "translate": "🌍 مترجم هوشمند\nاتصال سرویس ترجمه در مرحله بعد انجام می‌شود.",
-        "excel": "📊 ابزار Excel\nتبدیل و پردازش فایل‌های جدولی در مرحله بعد.",
-        "pdf": "📕 ابزار PDF\nتبدیل و مدیریت PDF در مرحله بعد.",
-        "help": "ℹ️ برای شروع /start را بفرست."
+    messages = {
+        "ai": "🤖 بخش هوش مصنوعی به‌زودی فعال می‌شود.",
+        "search": "🔎 بخش جستجوی آنلاین به‌زودی فعال می‌شود.",
+        "convert": "📁 بخش تبدیل فایل به‌زودی فعال می‌شود.",
+        "translate": "🌐 بخش ترجمه به‌زودی فعال می‌شود.",
+        "analyze": "🧠 بخش تحلیل فایل به‌زودی فعال می‌شود.",
+        "code": "💻 بخش کدنویسی به‌زودی فعال می‌شود."
     }
 
-    text = sections.get(query.data, "این بخش در دست توسعه است.")
-    await query.message.reply_text(text, reply_markup=main_menu())
-
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "پیامت رو دریافت کردم! ✨\n\n"
-        "مغز هوش مصنوعی GENIE هنوز متصل نشده است."
+    await query.message.reply_text(
+        messages.get(query.data, "این قابلیت هنوز فعال نشده است.")
     )
 
-def main():
+async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "پیامت دریافت شد! ✨\n"
+        "سیستم هوش مصنوعی در مرحله اتصال قرار دارد."
+    )
+
+def build_app():
     if not TOKEN:
-        raise RuntimeError("BOT_TOKEN تنظیم نشده است.")
+        raise RuntimeError("BOT_TOKEN is not configured")
 
-    app = ApplicationBuilder().token(TOKEN).build()
-
+    app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
-    app.add_handler(CallbackQueryHandler(menu_callback))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-
-    logger.info("GENIE AI is starting...")
-    app.run_polling()
+    app.add_handler(CallbackQueryHandler(buttons))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
+    return app
 
 if __name__ == "__main__":
-    main()
+    build_app().run_polling()
