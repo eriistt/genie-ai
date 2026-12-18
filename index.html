@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GENIE AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:22px 16px 35px;background:#090914;color:white;font-family:Tahoma,Arial}
@@ -23,6 +24,7 @@ p{color:#aaa;font-size:13px;line-height:2}
 footer{text-align:center;color:#666;font-size:11px;margin-top:30px}
 </style>
 </head>
+
 <body>
 <header>
 <div class="logo">✦</div>
@@ -31,6 +33,7 @@ footer{text-align:center;color:#666;font-size:11px;margin-top:30px}
 </header>
 
 <div class="section">✨ ابزارهای هوشمند</div>
+
 <div class="grid">
 <button class="tool" onclick="choose('ai')"><span class="emoji">🤖</span>گفتگو با هوش مصنوعی</button>
 <button class="tool" onclick="choose('search')"><span class="emoji">🔎</span>جستجوی آنلاین</button>
@@ -43,26 +46,53 @@ footer{text-align:center;color:#666;font-size:11px;margin-top:30px}
 </div>
 
 <button class="wide" onclick="choose('ai')">شروع گفتگو با GENIE AI ✨</button>
-<div id="status"></div>
+
+<div id="status">در حال بررسی اتصال...</div>
 <footer>GENIE AI · YOUR SMART WORLD</footer>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
+const tg = window.Telegram?.WebApp;
+const statusBox = document.getElementById("status");
+
+let telegramConnected = false;
 
 if(tg){
- tg.ready();
- tg.expand();
- document.getElementById("status").innerText="اتصال تلگرام برقرار است";
+    tg.ready();
+    tg.expand();
+
+    telegramConnected = Boolean(tg.initData && tg.initData.length > 0);
+
+    if(telegramConnected){
+        statusBox.innerText = "✅ اتصال معتبر تلگرام برقرار است";
+        statusBox.style.color = "#36d399";
+    }else{
+        statusBox.innerText = "⚠️ تلگرام شناسایی شد اما اطلاعات ورود دریافت نشد";
+        statusBox.style.color = "#fbbf24";
+    }
 }else{
- document.getElementById("status").innerText="برای استفاده، از داخل تلگرام وارد شوید";
+    statusBox.innerText = "برای استفاده، از داخل تلگرام وارد شوید";
 }
 
 function choose(action){
- if(!tg){
-  alert("لطفاً از داخل تلگرام وارد مینی‌اپ شوید.");
-  return;
- }
- tg.sendData(JSON.stringify({action:action}));
+    if(!telegramConnected){
+        alert("لطفاً مینی‌اپ را از دکمه ورود داخل چت ربات باز کنید.");
+        return;
+    }
+
+    if(typeof tg.sendData !== "function"){
+        alert("روش ارسال اطلاعات در این نوع ورود پشتیبانی نمی‌شود.");
+        return;
+    }
+
+    try{
+        tg.sendData(JSON.stringify({
+            action: action,
+            version: "2.0"
+        }));
+    }catch(error){
+        statusBox.innerText = "خطا در ارسال درخواست";
+        console.error(error);
+    }
 }
 </script>
 </body>
